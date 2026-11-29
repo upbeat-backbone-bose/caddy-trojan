@@ -10,7 +10,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	pkgwebsocket "github.com/imgk/caddy-trojan/pkgs/websocket"
+	pkgwebsocket "github.com/upbeat-backbone-bose/caddy-trojan/pkgs/websocket"
 )
 
 // TestWakeableConnDispatchesToWebSocketWrapper is the cross-package

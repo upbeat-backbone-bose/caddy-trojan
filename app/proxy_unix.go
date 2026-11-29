@@ -13,7 +13,7 @@ import (
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/caddyconfig"
 
-	"github.com/imgk/caddy-trojan/pkgs/trojan"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/trojan"
 )
 
 func init() {

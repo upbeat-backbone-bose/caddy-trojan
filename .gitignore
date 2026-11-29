@@ -29,6 +29,9 @@ Temporary Items
 # Local build output (release binaries, e2e scratch binaries)
 dist/
 
+# CodeGraph local index (machine-specific database and daemon state)
+.codegraph/
+
 **/__debug_bin*
 .vscode/launch.json
 .vscode/Caddyfile

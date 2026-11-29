@@ -1,0 +1,8 @@
+# Keep the build context small. The xcaddy build only needs the Go sources
+# and the module files; everything else would just invalidate the layer cache.
+.git/
+.codegraph/
+dist/
+.vscode/
+*.tar.gz
+*.exe

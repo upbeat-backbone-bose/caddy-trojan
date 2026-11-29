@@ -1,12 +1,33 @@
+# Caddy with this repository's caddy-trojan plugin.
+#
+# The plugin is compiled from the source tree copied into this image (see the
+# COPY below). It is never fetched from the upstream repository: the upstream
+# module path is a different repository, so pulling it would silently ship
+# upstream code instead of the fixes made here.
+#
+# The caddy-trojan plugin itself is addressed by this repository's module path
+# (github.com/upbeat-backbone-bose/caddy-trojan). The "." replacement points
+# xcaddy at the source tree in this image.
+
 FROM golang:1.26.11-alpine AS builder
 
+# Pinned so the image is reproducible instead of tracking whatever caddy
+# released most recently at build time.
+ARG CADDY_VERSION=v2.11.9
+
+# Set by buildx for the target platform. Empty for a plain "docker build",
+# in which case the host architecture is used.
+ARG TARGETARCH
+
+COPY . /src
+WORKDIR /src
+
 RUN set -e \
-    && apk upgrade \
-    && apk add jq curl git \
-    && export version=$(curl -s "https://api.github.com/repos/caddyserver/caddy/releases/latest" | jq -r .tag_name) \
-    && echo ">>>>>>>>>>>>>>> ${version} ###############" \
+    && apk add --no-cache git \
     && go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest \
-    && xcaddy build ${version} --output /caddy \
+    && GOOS=linux GOARCH=${TARGETARCH:-$(go env GOARCH)} \
+       xcaddy build "${CADDY_VERSION}" --output /caddy \
+        --with github.com/upbeat-backbone-bose/caddy-trojan=. \
         --with github.com/caddy-dns/route53 \
         --with github.com/caddy-dns/cloudflare \
         --with github.com/caddy-dns/alidns \
@@ -17,13 +38,14 @@ RUN set -e \
         --with github.com/hairyhenderson/caddy-teapot-module \
         --with github.com/caddyserver/transform-encoder \
         --with github.com/mholt/caddy-webdav \
-        --with github.com/imgk/caddy-trojan \
-        --with github.com/imgk/caddy-pprof
+        --with github.com/imgk/caddy-pprof \
+    && /caddy version \
+    && go version -m /caddy | grep -q 'github.com/upbeat-backbone-bose/caddy-trojan'
 
 
 FROM alpine AS dist
 
-LABEL maintainer="mritd <mritd@linux.com>"
+LABEL maintainer="upbeat-backbone-bose"
 
 # See https://caddyserver.com/docs/conventions#file-locations for details
 ENV XDG_CONFIG_HOME=/config

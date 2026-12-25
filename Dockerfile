@@ -9,7 +9,7 @@
 # (github.com/upbeat-backbone-bose/caddy-trojan). The "." replacement points
 # xcaddy at the source tree in this image.
 
-FROM golang:1.26.11-alpine AS builder
+FROM golang:1.26.12-alpine AS builder
 
 # Pinned so the image is reproducible instead of tracking whatever caddy
 # released most recently at build time.

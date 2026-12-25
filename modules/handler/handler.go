@@ -19,10 +19,10 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/imgk/caddy-trojan/app"
-	"github.com/imgk/caddy-trojan/pkgs/trojan"
-	"github.com/imgk/caddy-trojan/pkgs/websocket"
-	"github.com/imgk/caddy-trojan/pkgs/x"
+	"github.com/upbeat-backbone-bose/caddy-trojan/app"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/trojan"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/websocket"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/x"
 )
 
 func init() {

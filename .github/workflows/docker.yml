@@ -1,0 +1,116 @@
+# Build the container images and publish them to GHCR.
+#
+# The images must be built from this repository's source tree: pulling the
+# caddy-trojan plugin from the upstream module path would ship upstream code
+# instead of the fixes made here (see the Dockerfile comments).
+#
+# Two images are published:
+#   ghcr.io/upbeat-backbone-bose/caddy-trojan            full module set
+#   ghcr.io/upbeat-backbone-bose/caddy-trojan-minimal    trojan plugin only
+#
+# Tags are cut from the git ref: a v* tag produces the version tags, the
+# main branch produces :latest and :main.
+
+name: Docker
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "Dockerfiles/**"
+      - ".dockerignore"
+      - "**/*.go"
+      - "go.mod"
+      - "go.sum"
+  workflow_dispatch:
+
+# Least privilege: the workflow only needs to read the repository and to
+# publish packages.
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    name: build ${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: full
+            dockerfile: Dockerfile
+            image: ghcr.io/upbeat-backbone-bose/caddy-trojan
+          - variant: minimal
+            dockerfile: Dockerfiles/Dockerfile
+            image: ghcr.io/upbeat-backbone-bose/caddy-trojan-minimal
+    steps:
+    - uses: actions/checkout@v7
+
+    # Required so the arm64 half of the manifest can be built on an amd64
+    # runner.
+    - uses: docker/setup-qemu-action@v3
+
+    - uses: docker/setup-buildx-action@v3
+
+    - name: Log in to GHCR
+      if: github.event_name != 'pull_request'
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Derive image tags
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ${{ matrix.image }}
+        tags: |
+          type=ref,event=tag
+          type=ref,event=branch
+          type=ref,event=pr
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=raw,value=latest,enable={{is_default_branch}}
+          type=raw,value=main,enable={{is_default_branch}}
+
+    - name: Build and push
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        file: ${{ matrix.dockerfile }}
+        # A pull request only needs the native architecture to prove the
+        # image builds. Publishing adds arm64, which runs the builder under
+        # QEMU and is far slower.
+        platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64,linux/arm64' }}
+        push: ${{ github.event_name != 'pull_request' }}
+        # Pull requests load the image locally so its contents can be checked.
+        load: ${{ github.event_name == 'pull_request' }}
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha,scope=${{ matrix.variant }}
+        cache-to: type=gha,mode=max,scope=${{ matrix.variant }}
+
+    - name: Verify the image carries the trojan plugin
+      if: github.event_name == 'pull_request'
+      run: |
+        set -euo pipefail
+        # The metadata action reports its tags as one comma separated list.
+        image="$(printf '%s' '${{ steps.meta.outputs.tags }}' | tr ',' '\n' | head -n1)"
+        if [ -z "$image" ]; then
+          echo "no image tag was produced" >&2
+          exit 1
+        fi
+        echo "checking $image"
+        # The entrypoint is overridden so the image can be inspected without
+        # the password and domain guard in the entrypoint script.
+        docker run --rm --entrypoint caddy "$image" list-modules \
+          | grep -E '^(admin\.api\.trojan|caddy\.listeners\.trojan|http\.handlers\.trojan)$'
+        docker run --rm --entrypoint caddy "$image" version

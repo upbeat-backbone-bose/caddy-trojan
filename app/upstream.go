@@ -13,7 +13,7 @@ import (
 	"github.com/caddyserver/certmagic"
 	"go.uber.org/zap"
 
-	"github.com/imgk/caddy-trojan/pkgs/trojan"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/trojan"
 )
 
 func init() {

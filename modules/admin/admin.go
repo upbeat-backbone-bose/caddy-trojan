@@ -8,7 +8,7 @@ import (
 
 	"github.com/caddyserver/caddy/v2"
 
-	"github.com/imgk/caddy-trojan/app"
+	"github.com/upbeat-backbone-bose/caddy-trojan/app"
 )
 
 func init() {

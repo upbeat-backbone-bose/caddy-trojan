@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/caddyserver/certmagic"
-	"github.com/imgk/caddy-trojan/pkgs/trojan"
-	"github.com/imgk/caddy-trojan/pkgs/x"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/trojan"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/x"
 )
 
 // TestMemoryUpstreamValidateConsumeDelete exercises the key lifecycle of

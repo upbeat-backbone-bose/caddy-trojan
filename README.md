@@ -2,7 +2,13 @@
 
 ## Build with xcaddy
 ```
-$ xcaddy build --with github.com/imgk/caddy-trojan
+$ xcaddy build --with github.com/upbeat-backbone-bose/caddy-trojan
+```
+
+To build from a local checkout of this repository instead of a published
+release, point the plugin at the source tree:
+```
+$ xcaddy build --with github.com/upbeat-backbone-bose/caddy-trojan=.
 ```
 
 ##  Config (Caddyfile)
@@ -153,9 +159,27 @@ cap new connections per source IP on port 443.
 
 ## Docker
 
+The images build the caddy-trojan plugin from this repository's source tree,
+so they carry the fixes made here rather than the upstream plugin.
+
+Minimal image (trojan plugin only):
 ```
-git clone https://github.com/imgk/caddy-trojan
-cd caddy-trojan/Dockerfiles
-docker build -t caddy-trojan .
+git clone https://github.com/upbeat-backbone-bose/caddy-trojan
+cd caddy-trojan
+docker build -f Dockerfiles/Dockerfile -t caddy-trojan .
 docker run --env MYPASSWD=MY_PASSWORD --env MYDOMAIN=MY_DOMAIN.COM -itd --name caddy-trojan --restart always -p 80:80 -p 443:443 caddy-trojan
+```
+
+Full image (trojan plugin plus the DNS provider and other optional modules),
+built from the top-level Dockerfile:
+```
+git clone https://github.com/upbeat-backbone-bose/caddy-trojan
+cd caddy-trojan
+docker build -t caddy-trojan-full .
+```
+
+Prebuilt images are published to
+`ghcr.io/upbeat-backbone-bose/caddy-trojan` on every `v*` tag:
+```
+docker pull ghcr.io/upbeat-backbone-bose/caddy-trojan:v0.0.3
 ```

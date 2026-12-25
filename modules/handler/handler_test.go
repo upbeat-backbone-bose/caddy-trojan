@@ -15,8 +15,8 @@ import (
 	"github.com/gorilla/websocket"
 	"go.uber.org/zap"
 
-	"github.com/imgk/caddy-trojan/app"
-	"github.com/imgk/caddy-trojan/pkgs/trojan"
+	"github.com/upbeat-backbone-bose/caddy-trojan/app"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/trojan"
 )
 
 func TestCheckOrigin(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/caddyconfig"
-	"github.com/imgk/caddy-trojan/pkgs/x"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/x"
 	"go.uber.org/zap"
 )
 

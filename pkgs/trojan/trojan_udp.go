@@ -8,7 +8,7 @@ import (
 	"net"
 	"time"
 
-	"github.com/imgk/caddy-trojan/pkgs/socks"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/socks"
 
 	"github.com/imgk/memory-go"
 )

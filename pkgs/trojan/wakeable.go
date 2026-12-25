@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	pkgwebsocket "github.com/imgk/caddy-trojan/pkgs/websocket"
+	pkgwebsocket "github.com/upbeat-backbone-bose/caddy-trojan/pkgs/websocket"
 )
 
 // wakeableConn lets HandleTCP/HandleUDP release a reader goroutine blocked in

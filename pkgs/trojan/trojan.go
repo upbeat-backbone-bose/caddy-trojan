@@ -9,8 +9,8 @@ import (
 	"net"
 	"time"
 
-	"github.com/imgk/caddy-trojan/pkgs/socks"
-	"github.com/imgk/caddy-trojan/pkgs/x"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/socks"
+	"github.com/upbeat-backbone-bose/caddy-trojan/pkgs/x"
 )
 
 const HeaderLen = 56

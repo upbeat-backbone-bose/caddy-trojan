@@ -1,4 +1,4 @@
-module github.com/imgk/caddy-trojan
+module github.com/upbeat-backbone-bose/caddy-trojan
 
 go 1.26.11
 

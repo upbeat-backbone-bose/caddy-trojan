@@ -1,6 +1,6 @@
 module github.com/upbeat-backbone-bose/caddy-trojan
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/caddyserver/caddy/v2 v2.11.9

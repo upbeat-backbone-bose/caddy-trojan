@@ -12,7 +12,7 @@
 # Build context is the repository root:
 #   docker build -f Dockerfiles/Dockerfile -t caddy-trojan-minimal .
 
-FROM golang:1.26.11-alpine AS builder
+FROM golang:1.26.12-alpine AS builder
 
 # Pinned so the image is reproducible instead of tracking whatever caddy
 # released most recently at build time.

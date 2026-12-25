@@ -110,17 +110,19 @@ apply_mutant modules/handler/handler.go \
 run_focused ./modules/handler/ 'TestHandlerConnect' && mutant_status 0 || mutant_status $?
 git checkout -- modules/handler/handler.go
 
-# M5: HandleTCP: disable the test-injected allocShortCircuit (so the test
-# must reach the real-alloc path), then neutralize the post-alloc error
-# return. With both halves applied the test MUST observe an error; without
-# the hook being honored the test would see nil and fail.
+# M5: HandleTCP: neutralise the condition of the alloc-failure short-circuit
+# (so the test must reach the real-alloc path) while keeping the error
+# return. With the condition neutralised the injected allocByteErr hook is
+# ignored, HandleTCP never observes the error and the test fails.
 echo "--- M5: HandleTCP dispatches around allocByteErr short-circuit ---"
 apply_mutant pkgs/trojan/trojan_tcp.go \
-  "if err := allocByteErr; err != nil {
-		return 0, 0, fmt.Errorf(\"memory alloc error: %w\", err)
+  "if err := allocShortCircuit(); err != nil {
+		return 0, 0, err
 	}" \
-  "// MUTANT M5: short-circuit disabled
-	if false { return 0, 0, fmt.Errorf(\"memory alloc error: %w\", allocByteErr) }"
+  "// MUTANT M5: short-circuit condition neutralised, error return kept
+	if err := allocShortCircuit(); false && err != nil {
+		return 0, 0, err
+	}"
 run_focused ./pkgs/trojan/ 'TestHandleTCPAllocFailure' && mutant_status 0 || mutant_status $?
 git checkout -- pkgs/trojan/trojan_tcp.go
 
